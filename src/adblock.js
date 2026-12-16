@@ -37,6 +37,30 @@ JSON.parse = function () {
     console.info('[adblock] Removed playerAds');
   }
 
+  if (r?.adBreakHeartbeatParams) {
+    delete r.adBreakHeartbeatParams;
+    console.info('[adblock] Removed adBreakHeartbeatParams');
+  }
+
+  if (r?.playerResponse) {
+    if (r.playerResponse.adPlacements) {
+      delete r.playerResponse.adPlacements;
+      console.info('[adblock] Removed playerResponse.adPlacements');
+    }
+    if (Array.isArray(r.playerResponse.adSlots)) {
+      delete r.playerResponse.adSlots;
+      console.info('[adblock] Removed playerResponse.adSlots');
+    }
+    if (r.playerResponse.playerAds) {
+      delete r.playerResponse.playerAds;
+      console.info('[adblock] Removed playerResponse.playerAds');
+    }
+    if (r.playerResponse.adBreakHeartbeatParams) {
+      delete r.playerResponse.adBreakHeartbeatParams;
+      console.info('[adblock] Removed playerResponse.adBreakHeartbeatParams');
+    }
+  }
+
   // remove ads from home
   const homeSectionListRenderer =
     r?.contents?.tvBrowseRenderer?.content?.tvSurfaceContentRenderer?.content

@@ -15,15 +15,16 @@ function stringify(
   space?: string | number
 ): string {
   if (!isPrimitive(value)) {
-    value = structuredClone(value);
-    // TODO: add below to a dump-level logger
-    // console.debug('JSON.stringify', value, replacer, space);
-
-    // @ts-expect-error TS doesn't allow optional chaining on `unknown`. See: https://github.com/microsoft/TypeScript/issues/37700
-    const ctx = value?.playbackContext?.contentPlaybackContext as unknown;
-    if (!isPrimitive(ctx)) {
-      (ctx as Record<string, unknown>).isInlinePlaybackNoAd = true;
-      console.info(`[JSON.stringify] Set isInlinePlaybackNoAd`);
+    try {
+      value = structuredClone(value);
+      // @ts-expect-error TS doesn't allow optional chaining on `unknown`. See: https://github.com/microsoft/TypeScript/issues/37700
+      const ctx = value?.playbackContext?.contentPlaybackContext as unknown;
+      if (!isPrimitive(ctx)) {
+        (ctx as Record<string, unknown>).isInlinePlaybackNoAd = true;
+        console.info(`[JSON.stringify] Set isInlinePlaybackNoAd`);
+      }
+    } catch (_err) {
+      // Ignore cloning errors for non-cloneable objects
     }
   }
 

@@ -25,6 +25,9 @@
   "homepage": "https://github.com/webosbrew/youtube-webos#readme",
   "dependencies": {
     "@babel/runtime-corejs3": "^7.29.2",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "core-js-pure": "^3.49.0",
     "regenerator-runtime": "^0.14.1",
     "tiny-sha256": "^1.0.2",
@@ -35,6 +38,7 @@
     "@babel/plugin-transform-runtime": "^7.29.0",
     "@babel/preset-env": "^7.29.2",
     "@babel/preset-typescript": "^7.28.5",
+    "@capacitor/assets": "^4.0.0",
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/babel__core": "^7.20.5",
