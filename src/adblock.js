@@ -77,14 +77,13 @@ function removeAdSlotRenderer(sectionListRenderer) {
   );
 
   // sectionListRenderer.contents[*].shelfRenderer.content.horizontalListRenderer.items[*].adSlotRenderer
-  const contentsWithShelfRenderer = sectionListRenderer.contents.filter(
-    (elm) => elm.shelfRenderer
-  );
-  contentsWithShelfRenderer.forEach((content) => {
+  for (const elm of sectionListRenderer.contents) {
     const horizontalRenderer =
-      content.shelfRenderer.content.horizontalListRenderer;
-    horizontalRenderer.items = horizontalRenderer.items.filter(
-      (elm) => !elm.adSlotRenderer
-    );
-  });
+      elm.shelfRenderer?.content?.horizontalListRenderer;
+    if (Array.isArray(horizontalRenderer?.items)) {
+      horizontalRenderer.items = horizontalRenderer.items.filter(
+        (item) => !item.adSlotRenderer
+      );
+    }
+  }
 }
