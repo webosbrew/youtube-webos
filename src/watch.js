@@ -5,6 +5,7 @@ import { requireElement } from './player_api/helpers';
 class Watch {
   #watch;
   #timer;
+  #alignTimer;
   #attrChanges;
   #PLAYER_SELECTOR = 'ytlr-watch-default';
 
@@ -33,7 +34,7 @@ class Watch {
     };
 
     setTime();
-    setTimeout(() => {
+    this.#alignTimer = setTimeout(() => {
       setTime();
       this.#timer = setInterval(setTime, 60000);
     }, nextSeg);
@@ -66,6 +67,7 @@ class Watch {
   }
 
   destroy() {
+    clearTimeout(this.#alignTimer);
     clearInterval(this.#timer);
     this.#watch?.remove();
     this.#attrChanges?.disconnect();
