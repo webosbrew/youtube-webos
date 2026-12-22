@@ -28,6 +28,36 @@ function notifyPlaybackQuality(this: PlayerManager) {
   this.removeEventListener('playbackStart', notifyPlaybackQuality);
 }
 
+/**
+ * Applying a quality range makes YouTube reload the `<video>` element, even
+ * when the quality doesn't change. That reload costs seconds of startup time.
+ *
+ * So if the video already started at its max quality, don't touch the range.
+ * Instead, keep an eye on it and only force the range if adaptive streaming
+ * later drops below max.
+ */
+function watchForDowngrade(manager: PlayerManager) {
+  const player = manager.player;
+  const videoID = player.getVideoData().video_id;
+
+  const intervalToken = window.setInterval(() => {
+    if (player.getVideoData().video_id !== videoID) {
+      clearInterval(intervalToken);
+      return;
+    }
+
+    const curr = player.getPlaybackQualityLabel();
+    const max = getMaxQualityLabel(player);
+    if (!curr || !max || curr === max) return;
+
+    clearInterval(intervalToken);
+    console.info(
+      `[video-quality] quality dropped to ${curr} (max ${max}), forcing range`
+    );
+    player.setPlaybackQualityRange('highres', 'highres');
+  }, 2000);
+}
+
 function setPlaybackQuality(this: PlayerManager, _: unknown) {
   if (this.playerMode === PlayerMode.PREVIEW) return;
 
@@ -35,12 +65,15 @@ function setPlaybackQuality(this: PlayerManager, _: unknown) {
   this.removeEventListener('playbackStart', setPlaybackQuality);
 
   const prevQuality = this.player.getPlaybackQualityLabel();
-  this.player.setPlaybackQualityRange('highres', 'highres');
 
-  if (prevQuality === getMaxQualityLabel(this.player)) {
+  if (prevQuality && prevQuality === getMaxQualityLabel(this.player)) {
+    console.debug('[video-quality] already at max quality, skipping reload');
     notifyPlaybackQuality.call(this);
+    watchForDowngrade(this);
     return;
   }
+
+  this.player.setPlaybackQualityRange('highres', 'highres');
 
   let timeoutToken: number | undefined;
 
