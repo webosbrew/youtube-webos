@@ -183,6 +183,9 @@ class SponsorBlockHandler {
     };
 
     const addSliderOverlay = () => {
+      // Re-appending an attached node emits another removal record, which would
+      // make sliderObserver loop forever and freeze the app.
+      if (this.sliderSegmentsOverlay.parentNode === this.slider) return;
       this.slider.appendChild(this.sliderSegmentsOverlay);
     };
 
